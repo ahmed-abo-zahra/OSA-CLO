@@ -504,7 +504,7 @@ export default function DashboardShell({ session, products: initProducts, orders
                     </defs>
                     <CartesianGrid vertical={false} stroke="#9ca3af" strokeOpacity={0.25} />
                     <XAxis dataKey="date" tick={{ fontSize: 9, fill: "#9ca3af" }} tickLine={false} interval="preserveStartEnd" />
-                    <YAxis tick={{ fontSize: 9, fill: "#9ca3af" }} tickLine={false} axisLine={false} width={36} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
+                    <YAxis tick={{ fontSize: 9, fill: "#9ca3af" }} tickLine={false} axisLine={false} width={36} tickFormatter={(v) => v === 0 ? "0" : `${Number((v / 1000).toFixed(2))}k`} />
                     <Tooltip contentStyle={{ border: "1px solid #e5e7eb", borderRadius: 0, fontSize: 11 }} formatter={(v, name) => [`EGP ${Number(v ?? 0).toLocaleString("en-EG")}`, String(name)]} />
                     <Legend wrapperStyle={{ fontSize: 10 }} />
                     <Area type="monotone" dataKey="profit" name={t("admin.dashboard.financials.chart_labels.profit")} stroke="#16a34a" strokeWidth={2} fill="url(#profit-grad)" />
