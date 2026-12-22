@@ -5,6 +5,7 @@ import { getPartnerDbId } from '@/lib/partners';
 import { hasSameOrigin, readJsonBody } from '@/lib/request-security';
 import { invalidatePublicCatalog } from '@/lib/catalog-cache';
 import { assertTrackingTokenConfigured, createTrackingToken } from '@/lib/tracking-token';
+import { DEMO_CUSTOMER, PUBLIC_DEMO } from '@/lib/public-demo';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { NextResponse, type NextRequest } from 'next/server';
 
@@ -115,11 +116,11 @@ export async function POST(request: NextRequest) {
 
     const { data, error } = await supabaseAdmin.rpc('place_manual_order', {
       p_partner_id: partnerId,
-      p_customer_name: customerName,
-      p_customer_phone: normalizedPhone,
-      p_customer_address: customerAddress || null,
+      p_customer_name: PUBLIC_DEMO ? DEMO_CUSTOMER.name : customerName,
+      p_customer_phone: PUBLIC_DEMO ? DEMO_CUSTOMER.phone : normalizedPhone,
+      p_customer_address: PUBLIC_DEMO ? DEMO_CUSTOMER.address : customerAddress || null,
       p_source: source,
-      p_notes: notes || null,
+      p_notes: PUBLIC_DEMO ? null : notes || null,
       p_paid_amount: paidAmount,
       p_items: validItems,
     });

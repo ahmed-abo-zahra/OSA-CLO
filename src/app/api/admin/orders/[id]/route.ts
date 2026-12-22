@@ -2,6 +2,7 @@ import { DEMO_MODE } from '@/lib/demo-mode';
 import { getPartnerDbId } from '@/lib/partners';
 import { updateDemoOrder } from '@/lib/demo-fetch';
 import { invalidatePublicCatalog } from '@/lib/catalog-cache';
+import { PUBLIC_DEMO } from '@/lib/public-demo';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { COOKIE_NAME, decodeSessionValue } from '@/lib/session';
 import { hasSameOrigin, readJsonBody } from '@/lib/request-security';
@@ -115,7 +116,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
         p_partner_id: partnerId,
         p_status: typeof values.status === 'string' ? values.status : null,
         p_paid_amount: typeof values.paid_amount === 'number' ? values.paid_amount : null,
-        p_change_reason: changeReason || null,
+        p_change_reason: PUBLIC_DEMO && changeReason ? 'Demo payment adjustment' : changeReason || null,
       });
       if (error) {
         const known = updateError(error.message);

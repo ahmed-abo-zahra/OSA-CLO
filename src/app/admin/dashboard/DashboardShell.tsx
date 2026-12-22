@@ -231,6 +231,7 @@ export default function DashboardShell({ session, products: initProducts, orders
     try {
       const res = await fetch(`/api/admin/products/${productId}`, { method: "DELETE" });
       if (res.ok) setProducts((prev) => prev.filter((p) => p.id !== productId));
+      else showToastError((await res.json().catch(() => ({}))).error ?? "Could not delete the product.");
     } finally { setDeletingId(null); }
   }
 
@@ -243,6 +244,7 @@ export default function DashboardShell({ session, products: initProducts, orders
       body: JSON.stringify({ field: "in_stock", value: newValue }),
     });
     if (res.ok) setProducts((prev) => prev.map((p) => p.id === product.id ? { ...p, in_stock: newValue } : p));
+    else showToastError((await res.json().catch(() => ({}))).error ?? "Could not update the product.");
     setTogglingId(null);
   }
 
@@ -255,6 +257,7 @@ export default function DashboardShell({ session, products: initProducts, orders
       body: JSON.stringify({ field: "is_available", value: newValue }),
     });
     if (res.ok) setProducts((prev) => prev.map((p) => p.id === product.id ? { ...p, is_available: newValue } : p));
+    else showToastError((await res.json().catch(() => ({}))).error ?? "Could not update the product.");
     setTogglingId(null);
   }
 

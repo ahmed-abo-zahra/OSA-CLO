@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { COOKIE_NAME, decodeSessionValue } from '@/lib/session';
 import { DEMO_MODE } from '@/lib/demo-mode';
+import { isBlockedDemoWrite } from '@/lib/public-demo';
 import { NextResponse, type NextRequest } from 'next/server';
 
 function copyCookies(source: NextResponse, target: NextResponse) {
@@ -11,6 +12,12 @@ function copyCookies(source: NextResponse, target: NextResponse) {
 }
 
 export async function proxy(request: NextRequest) {
+  if (isBlockedDemoWrite(request.method, request.nextUrl.pathname)) {
+    return NextResponse.json(
+      { error: 'Turned off in the public demo. Try placing an order or changing an order status instead.' },
+      { status: 403, headers: { 'Cache-Control': 'no-store' } },
+    );
+  }
   let response = NextResponse.next({ request });
   const hasCustomerAuthCookie = request.cookies.getAll().some(({ name }) => /^sb-[a-z0-9]+-auth-token(?:\.\d+)?$/i.test(name));
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

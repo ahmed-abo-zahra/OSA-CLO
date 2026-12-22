@@ -3,6 +3,7 @@ import { placeDemoOrder } from '@/lib/demo-fetch';
 import { invalidatePublicCatalog } from '@/lib/catalog-cache';
 import { hasSameOrigin, readJsonBody } from '@/lib/request-security';
 import { enforceRateLimit } from '@/lib/rate-limit';
+import { DEMO_CUSTOMER, PUBLIC_DEMO } from '@/lib/public-demo';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { createSupabaseServerClient } from '@/lib/supabase-server';
 import { createCheckoutRequestHash } from '@/lib/checkout-idempotency';
@@ -206,10 +207,10 @@ export async function POST(request: NextRequest) {
       p_idempotency_key: idempotencyKey,
       p_request_hash: requestHash,
       p_customer_id: customerId,
-      p_customer_name: customerName,
-      p_customer_phone: normalizedCustomerPhone,
-      p_customer_address: customerAddress,
-      p_notes: notes || null,
+      p_customer_name: PUBLIC_DEMO ? DEMO_CUSTOMER.name : customerName,
+      p_customer_phone: PUBLIC_DEMO ? DEMO_CUSTOMER.phone : normalizedCustomerPhone,
+      p_customer_address: PUBLIC_DEMO ? DEMO_CUSTOMER.address : customerAddress,
+      p_notes: PUBLIC_DEMO ? null : notes || null,
       p_payment_type: paymentType,
       p_discount_code: discountCode || null,
       p_items: itemsForTransaction,

@@ -3,8 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { PUBLIC_DEMO } from "@/lib/public-demo";
 import { useLanguage } from "@/context/LanguageContext";
 
+const DEMO_PARTNERS = [
+  { id: "partner-a", en: "Clothing", ar: "الملابس" },
+  { id: "partner-b", en: "Shoes", ar: "الأحذية" },
+  { id: "partner-c", en: "Beauty & home", ar: "التجميل والمنزل" },
+];
 const PARTNERS = ["Partner A", "Partner B", "Partner C"];
 
 export default function LoginPage() {
@@ -15,6 +21,24 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPass, setShowPass] = useState(false);
+
+  async function enterDemo(partner: string) {
+    setError("");
+    setLoading(true);
+    try {
+      const res = await fetch("/api/admin/demo-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ partner }),
+      });
+      if (res.ok) return router.push("/admin/dashboard");
+      const data = await res.json().catch(() => ({}));
+      setError(data.error || t("admin.login.error.network"));
+    } catch {
+      setError(t("admin.login.error.network"));
+    }
+    setLoading(false);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -94,6 +118,30 @@ export default function LoginPage() {
             <p className="text-white/35 text-sm">{t("admin.login.subtitle")}</p>
           </div>
 
+          {PUBLIC_DEMO ? (
+            <div className="flex flex-col gap-3">
+              <p className="text-white/70 text-sm leading-relaxed">
+                {isRTL
+                  ? "اختر شريكًا لدخول لوحته بدون كلمة مرور. كل شريك يرى منتجاته وطلباته فقط."
+                  : "Pick a partner to open their dashboard. No password needed. Each partner only sees their own products and orders."}
+              </p>
+              {DEMO_PARTNERS.map((p, index) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  disabled={loading}
+                  onClick={() => enterDemo(p.id)}
+                  className="flex min-h-12 items-center justify-between border border-white/25 px-4 py-3 text-sm font-semibold
+                             text-white transition-colors hover:bg-white hover:text-[#0A0A0A]
+                             focus-visible:outline focus-visible:outline-2 focus-visible:outline-white disabled:opacity-40"
+                >
+                  <span>{PARTNERS[index]}</span>
+                  <span className="font-normal opacity-70">{isRTL ? p.ar : p.en}</span>
+                </button>
+              ))}
+              {error && <p role="alert" className="text-red-400 text-xs font-medium">{error}</p>}
+            </div>
+          ) : (<>
           {/* Partner Quick Select */}
           <div className="flex gap-2 mb-6">
             {PARTNERS.map((p) => (
@@ -183,6 +231,7 @@ export default function LoginPage() {
               {loading ? t("admin.login.loading") : t("admin.login.submitBtn")}
             </button>
           </form>
+          </>)}
         </div>
 
         {/* Footer */}

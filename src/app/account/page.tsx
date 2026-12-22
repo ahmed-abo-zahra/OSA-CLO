@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { useLang } from '@/context/LanguageContext';
 import { DEMO_MODE } from '@/lib/demo-mode';
+import { PUBLIC_DEMO } from '@/lib/public-demo';
 import { getCustomerAuthClient } from '@/lib/supabase-auth-browser';
 
 type AccountMode = 'sign-in' | 'sign-up' | 'request-reset' | 'set-password';
@@ -185,9 +186,9 @@ export default function CustomerAccountPage() {
           </p>
         </div>
 
-        {DEMO_MODE ? (
+        {DEMO_MODE || PUBLIC_DEMO ? (
           <section className="rounded border border-amber-300 bg-amber-50 p-5 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100" role="status">
-            {isRTL ? 'حسابات العملاء متاحة على النسخة الحية فقط؛ هذه بيئة Demo معزولة.' : 'Customer accounts are available on the live site only; this is an isolated Demo environment.'}
+            {isRTL ? 'حسابات العملاء مقفولة في الديمو العام؛ لا تكتب بيانات شخصية هنا.' : 'Customer accounts are turned off in this demo, so no personal data is collected.'}
           </section>
         ) : !authReady ? (
           <p role="status" className="text-sm text-gray-500">{isRTL ? 'جارٍ التحقق من الحساب…' : 'Checking your account…'}</p>

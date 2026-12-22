@@ -79,8 +79,9 @@ export default function DiscountsTab() {
   async function handleDelete(id: string, code: string) {
     if (!window.confirm(`Delete code "${code}"?`)) return;
     setDeletingId(id);
-    await fetch(`/api/admin/discounts?id=${id}`, { method: "DELETE" });
-    setDiscounts((prev) => prev.filter((d) => d.id !== id));
+    const res = await fetch(`/api/admin/discounts?id=${id}`, { method: "DELETE" });
+    if (res.ok) setDiscounts((prev) => prev.filter((d) => d.id !== id));
+    else setError((await res.json().catch(() => ({}))).error || "Failed to delete code");
     setDeletingId(null);
   }
 
