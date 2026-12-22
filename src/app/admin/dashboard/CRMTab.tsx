@@ -46,7 +46,7 @@ export default function CRMTab({ orders }: Props) {
       }
       const rec = map.get(key)!;
       rec.orderCount += 1;
-      rec.totalSpent += o.total_amount;
+      if (o.status !== "cancelled") rec.totalSpent += o.total_amount;
       if (o.created_at > rec.lastOrder) rec.lastOrder = o.created_at;
       rec.orders.push(o);
     });

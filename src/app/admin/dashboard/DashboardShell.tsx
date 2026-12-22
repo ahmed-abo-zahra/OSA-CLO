@@ -8,6 +8,7 @@ import {
   ResponsiveContainer, Legend,
 } from "recharts";
 import { getPartnerById, getPartnerCategoryKeys } from "@/lib/partners";
+import { countedOrders, netOrderItems } from "@/lib/order-revenue";
 import { useLanguage } from "@/context/LanguageContext";
 import { useToast } from "@/context/ToastContext";
 import AddProductModal, { type ProductForModal } from "./AddProductModal";
@@ -67,7 +68,7 @@ const STATUS_DOT: Record<string, string> = {
 };
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-const fmt  = (n: number) => `EGP ${n.toLocaleString("en-EG", { minimumFractionDigits: 0 })}`;
+const fmt  = (n: number) => `EGP ${n.toLocaleString("en-EG", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 const fmtD = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 const fmtShort = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
 
@@ -110,10 +111,10 @@ function buildChartData(orders: Order[]) {
     d.setDate(now.getDate() - i);
     map[d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })] = { revenue: 0, cost: 0 };
   }
-  orders.forEach((o) => {
+  countedOrders(orders).forEach((o) => {
     const key = new Date(o.created_at).toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
     if (map[key] !== undefined) {
-      const items = o.order_items ?? [];
+      const items = netOrderItems([o]);
       items.forEach((item) => {
         map[key].revenue += item.unit_price * item.quantity;
         map[key].cost    += item.cost_price * item.quantity;
@@ -172,12 +173,12 @@ export default function DashboardShell({ session, products: initProducts, orders
   const pendingOrders = useMemo(() => orders.filter((o) => o.status === "pending"), [orders]);
   const shippedOrders = useMemo(() => orders.filter((o) => o.status === "shipped" || o.status === "closed"), [orders]);
 
-  const allItems     = useMemo(() => orders.flatMap((o) => o.order_items ?? []), [orders]);
+  const allItems     = useMemo(() => netOrderItems(orders), [orders]);
   const totalRevenue = useMemo(() => allItems.reduce((s, i) => s + i.unit_price * i.quantity, 0), [allItems]);
   const totalCost    = useMemo(() => allItems.reduce((s, i) => s + i.cost_price * i.quantity, 0), [allItems]);
   const netProfit    = totalRevenue - totalCost;
   const profitMargin = totalRevenue > 0 ? ((netProfit / totalRevenue) * 100).toFixed(1) : "0.0";
-  const outstanding  = useMemo(() => orders.reduce((s, o) => s + Math.max(0, o.total_amount - (o.paid_amount ?? 0)), 0), [orders]);
+  const outstanding  = useMemo(() => countedOrders(orders).reduce((s, o) => s + Math.max(0, o.total_amount - (o.paid_amount ?? 0)), 0), [orders]);
 
   const customerOrderCount = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -369,7 +370,7 @@ export default function DashboardShell({ session, products: initProducts, orders
                 <span className="text-red-500 text-lg shrink-0">⚠</span>
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-bold text-red-700">{t("admin.dashboard.kpi.outstanding")}: {fmt(outstanding)}</p>
-                  <p className="text-[10px] text-red-500">{orders.filter((o) => (o.total_amount - (o.paid_amount ?? 0)) > 0).length} orders with balance due</p>
+                  <p className="text-[10px] text-red-500">{countedOrders(orders).filter((o) => (o.total_amount - (o.paid_amount ?? 0)) > 0).length} orders with balance due</p>
                 </div>
                 <button onClick={() => setActiveTab("orders")} className="shrink-0 text-[10px] font-bold text-red-600 underline">View →</button>
               </div>
@@ -493,20 +494,20 @@ export default function DashboardShell({ session, products: initProducts, orders
                   <AreaChart data={chartData} margin={{ top: 5, right: 5, left: 0, bottom: 5 }}>
                     <defs>
                       <linearGradient id="profit-grad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%"  stopColor="#1A1A1A" stopOpacity={0.15} />
-                        <stop offset="95%" stopColor="#1A1A1A" stopOpacity={0}    />
+                        <stop offset="5%"  stopColor="#16a34a" stopOpacity={0.2} />
+                        <stop offset="95%" stopColor="#16a34a" stopOpacity={0}    />
                       </linearGradient>
                       <linearGradient id="cost-grad" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="5%"  stopColor="#ef4444" stopOpacity={0.12} />
                         <stop offset="95%" stopColor="#ef4444" stopOpacity={0}    />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                    <CartesianGrid vertical={false} stroke="#9ca3af" strokeOpacity={0.25} />
                     <XAxis dataKey="date" tick={{ fontSize: 9, fill: "#9ca3af" }} tickLine={false} interval="preserveStartEnd" />
                     <YAxis tick={{ fontSize: 9, fill: "#9ca3af" }} tickLine={false} axisLine={false} width={36} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
                     <Tooltip contentStyle={{ border: "1px solid #e5e7eb", borderRadius: 0, fontSize: 11 }} formatter={(v, name) => [`EGP ${Number(v ?? 0).toLocaleString("en-EG")}`, String(name)]} />
                     <Legend wrapperStyle={{ fontSize: 10 }} />
-                    <Area type="monotone" dataKey="profit" name={t("admin.dashboard.financials.chart_labels.profit")} stroke="#1A1A1A" strokeWidth={2} fill="url(#profit-grad)" />
+                    <Area type="monotone" dataKey="profit" name={t("admin.dashboard.financials.chart_labels.profit")} stroke="#16a34a" strokeWidth={2} fill="url(#profit-grad)" />
                     <Area type="monotone" dataKey="cost"   name={t("admin.dashboard.financials.chart_labels.cost")}   stroke="#ef4444" strokeWidth={1.5} fill="url(#cost-grad)" strokeDasharray="4 2" />
                   </AreaChart>
                 </ResponsiveContainer>

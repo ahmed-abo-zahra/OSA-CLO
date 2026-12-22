@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { countedOrders, netOrderItems } from "@/lib/order-revenue";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface Product {
@@ -116,12 +117,12 @@ export default function ReportsTab({ orders, products }: Props) {
     ? buildMonthlyRows(orders)
     : orders;
 
-  const allItems   = periodOrders.flatMap((o) => o.order_items ?? []);
-  const revenue    = allItems.reduce((s, i) => s + i.unit_price * i.quantity, 0);
+  const allItems   = netOrderItems(periodOrders);
+  const revenue    = Math.round(allItems.reduce((s, i) => s + i.unit_price * i.quantity, 0) * 100) / 100;
   const cost       = allItems.reduce((s, i) => s + i.cost_price * i.quantity, 0);
-  const profit     = revenue - cost;
+  const profit     = Math.round((revenue - cost) * 100) / 100;
   const margin     = revenue > 0 ? ((profit / revenue) * 100).toFixed(1) : "0.0";
-  const outstanding = periodOrders.reduce((s, o) => s + Math.max(0, o.total_amount - (o.paid_amount ?? 0)), 0);
+  const outstanding = countedOrders(periodOrders).reduce((s, o) => s + Math.max(0, o.total_amount - (o.paid_amount ?? 0)), 0);
   const units      = allItems.reduce((s, i) => s + i.quantity, 0);
 
   // Top product by revenue

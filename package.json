@@ -11,7 +11,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit --incremental false",
-    "test:security": "node --experimental-strip-types --test scripts/test-trusted-client-ip.mjs scripts/test-request-security.mjs scripts/test-tracking-token.mjs scripts/test-internal-redirect.mjs",
+    "test:security": "node --experimental-strip-types --test scripts/test-trusted-client-ip.mjs scripts/test-request-security.mjs scripts/test-tracking-token.mjs scripts/test-internal-redirect.mjs scripts/test-order-revenue.mjs",
     "validate": "npm run lint && npm run typecheck && npm run test:security && node scripts/validate-catalog.mjs && node scripts/validate-frontend.mjs && node scripts/validate-backend.mjs"
   },
   "dependencies": {
