@@ -36,7 +36,7 @@ export default function PromotionalPopup() {
       .from("store_settings")
       .select("value")
       .eq("key", "promotional_popup")
-      .single()
+      .maybeSingle()
       .then(({ data }) => {
         if (data?.value) {
           const s = data.value as PopupSettings;

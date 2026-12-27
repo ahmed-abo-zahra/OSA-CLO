@@ -12,7 +12,9 @@ export const metadata: Metadata = {
     description: "Minimalist Egyptian streetwear. Shop the latest drop.",
     siteName: "ASO CLO",
     type: "website",
+    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "ASO CLO storefront" }],
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export default async function StorefrontPage() {

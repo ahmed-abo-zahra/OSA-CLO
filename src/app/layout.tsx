@@ -35,6 +35,7 @@ export const viewport: Viewport = {
 
 // ── Metadata ─────────────────────────────────────────────────────────────────
 export const metadata: Metadata = {
+  metadataBase: new URL("https://aso-clo-platform.vercel.app"),
   title: "ASO CLO — Premium Streetwear",
   description: "Discover the latest drops from ASO CLO. Minimalist streetwear crafted for the bold.",
   manifest: "/manifest.json",
